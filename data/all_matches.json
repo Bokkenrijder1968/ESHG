@@ -1537,7 +1537,7 @@
   {
     "match_id": "poule_10_2026-11-22_Were_Di_H5_Drunen_H3",
     "ronde": 10,
-    "datum": "2026-11-22",
+    "datum": "2027-02-28",
     "thuis": "Were Di H5",
     "uit": "Drunen H3",
     "score_thuis": null,
@@ -1553,7 +1553,7 @@
     "notities": {},
     "extra_stats": {},
     "knhb_match_id": 2095621,
-    "tijd": "14:00",
+    "tijd": null,
     "veld_type": "Semiveld"
   },
   {
@@ -2613,7 +2613,7 @@
     },
     "knhb_match_id": 2095675,
     "tijd": null,
-    "locatie_accommodatie": "Rekreatiepark",
+    "locatie_accommodatie": "Rekreatiepark (Drunen)",
     "locatie_adres": "Prins Hendrikstraat 80, 5151GB Drunen"
   },
   {
