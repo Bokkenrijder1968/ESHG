@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.constants import PLAYERS
+from src.constants import PLAYERS, SQUAD_PLAYERS
 
 _DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 _ALL_MATCHES_FILE = _DATA_DIR / "all_matches.json"
@@ -296,8 +296,8 @@ def calculate_player_stats() -> pd.DataFrame:
 
 
 def get_top_duos() -> pd.DataFrame:
-    """Return up to five most frequent assist-to-scorer combinations."""
-    duo_counts: dict[tuple[str, str], int] = {}
+    """Return up to five most frequent unordered assist/scorer pairs."""
+    duo_counts: dict[tuple[str, str], dict[str, int]] = {}
     for match in _get_scoring_matches():
         for goal in _goal_records(match):
             assist = _person_name(goal.get("assist"))
@@ -309,19 +309,50 @@ def get_top_duos() -> pd.DataFrame:
                 or maker == _OWN_GOAL_LABEL
             ):
                 continue
-            duo = (assist, maker)
-            duo_counts[duo] = duo_counts.get(duo, 0) + 1
+            if assist.casefold() <= maker.casefold():
+                duo = (assist, maker)
+            else:
+                duo = (maker, assist)
+            scorer_counts = duo_counts.setdefault(duo, {})
+            scorer_counts[maker] = scorer_counts.get(maker, 0) + 1
 
     duos = sorted(
         duo_counts.items(),
-        key=lambda item: (-item[1], item[0][0].casefold(), item[0][1].casefold()),
+        key=lambda item: (
+            -sum(item[1].values()),
+            item[0][0].casefold(),
+            item[0][1].casefold(),
+        ),
     )[:5]
+    player_order = {player: index for index, player in enumerate(SQUAD_PLAYERS)}
+    rows = []
+    for (player_one, player_two), scorer_counts in duos:
+        player_one_goals = scorer_counts.get(player_one, 0)
+        player_two_goals = (
+            scorer_counts.get(player_two, 0) if player_two != player_one else 0
+        )
+        if (
+            player_two_goals > player_one_goals
+            or (
+                player_two_goals == player_one_goals
+                and player_order.get(player_two, len(player_order))
+                < player_order.get(player_one, len(player_order))
+            )
+        ):
+            player_one, player_two = player_two, player_one
+            player_one_goals, player_two_goals = player_two_goals, player_one_goals
+        rows.append(
+            {
+                "Duo": f"{player_one} & {player_two}",
+                "Aantal samen": player_one_goals + player_two_goals,
+                "Aantal speler 1": player_one_goals,
+                "Aantal speler 2": player_two_goals,
+            }
+        )
+
     return pd.DataFrame(
-        [
-            {"Aangever": assist, "Afmaker": maker, "Aantal": count}
-            for (assist, maker), count in duos
-        ],
-        columns=["Aangever", "Afmaker", "Aantal"],
+        rows,
+        columns=["Duo", "Aantal samen", "Aantal speler 1", "Aantal speler 2"],
     )
 
 

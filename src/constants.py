@@ -14,16 +14,20 @@ OPPONENTS = [
     "Overig / Oefenwedstrijd",
 ]
 
-PLAYERS = [
+STARTING_PLAYERS = [
     "Dobby", "Maarten", "Smatje", "Flappie", "Menno", "Schenk", "Marko",
     "Tito", "Joep", "Mees", "Padt", "Kliko",
-    "Tim (K)", "Loek", "Tijl", "Floris", "Birk",
-    "Wob", "Buffel", "Bram", "Tibbe",
-    "Lukas (K)", "Willem", "Bram (K)", "Sem", "Duarte (K)", "Broertje Schenk", "Paulus",
-    "Eigen doelpunt tegenstander",
+    "Tim (K)", "Loek", "Tijl",
 ]
 
-SQUAD_PLAYERS = [p for p in PLAYERS if p != "Eigen doelpunt tegenstander"]
+SUBSTITUTE_PLAYERS = [
+    "Floris", "Birk",
+    "Wob", "Buffel", "Bram", "Tibbe",
+    "Lukas (K)", "Willem", "Bram (K)", "Sem", "Duarte (K)", "Broertje Schenk", "Paulus",
+]
+
+PLAYERS = STARTING_PLAYERS + SUBSTITUTE_PLAYERS + ["Eigen doelpunt tegenstander"]
+SQUAD_PLAYERS = STARTING_PLAYERS + SUBSTITUTE_PLAYERS
 ASSIST_OPTIONS = ["Geen assist"] + SQUAD_PLAYERS
 CARD_TYPES = ["Groen", "Geel", "Rood"]
 

@@ -3,6 +3,7 @@ import streamlit as st  # type: ignore[import-not-found]
 import numpy as np
 np.random.seed(42)
 
+from src.constants import STARTING_PLAYERS
 from src.calculations import (
     calculate_player_stats,
     get_player_match_timeline,
@@ -77,9 +78,12 @@ def render_players_view() -> None:
     # 2. CHECK: NOG OP DE NUL (Goals / Assists)
     # =========================================================================
     with st.expander("🎯 Wie staat er nog op nul?", expanded=True):
-        zero_goals = player_stats[player_stats["Goals"] == 0]["Speler"].tolist()
-        zero_assists = player_stats[player_stats["Assists"] == 0]["Speler"].tolist()
-        zero_both = player_stats[(player_stats["Goals"] == 0) & (player_stats["Assists"] == 0)]["Speler"].tolist()
+        starting_stats = player_stats[player_stats["Speler"].isin(STARTING_PLAYERS)]
+        zero_goals = starting_stats[starting_stats["Goals"] == 0]["Speler"].tolist()
+        zero_assists = starting_stats[starting_stats["Assists"] == 0]["Speler"].tolist()
+        zero_both = starting_stats[
+            (starting_stats["Goals"] == 0) & (starting_stats["Assists"] == 0)
+        ]["Speler"].tolist()
 
         z_col1, z_col2, z_col3 = st.columns(3)
         with z_col1:
@@ -173,12 +177,24 @@ def render_players_view() -> None:
     # 5. VOLLEDIGE TABEL (Met GS, Punten, Goals, Assists en Kaarten)
     # =========================================================================
     st.subheader("📋 Volledige spelersstatistieken")
+    table_mode = st.radio(
+        "Spelers in de tabel",
+        ["Basisspelers", "Alle spelers die hebben meegedaan"],
+        horizontal=True,
+        key="players_table_mode",
+    )
+    if table_mode == "Basisspelers":
+        table_stats = player_stats[player_stats["Speler"].isin(STARTING_PLAYERS)].copy()
+    else:
+        table_stats = player_stats[player_stats["GS"] > 0].copy()
+    table_stats["Positie"] = range(1, len(table_stats) + 1)
+
     st.caption(
         "💡 *Klik op een rij in de tabel om hieronder de wedstrijdstatistieken van die speler te zien. "
         "GS = gespeelde wedstrijden aanwezig · Punten = behaalde ESHG-punten bij aanwezigheid.*"
     )
 
-    display_table = player_stats.rename(columns={"Totaal_G_A": "Totaal"})
+    display_table = table_stats.rename(columns={"Totaal_G_A": "Totaal"})
 
     table_event = st.dataframe(
         display_table,
@@ -187,7 +203,7 @@ def render_players_view() -> None:
         height=(min(len(display_table), 16) + 1) * 36,
         on_select="rerun",
         selection_mode="single-row",
-        key="players_overview_table",
+        key=f"players_overview_table_{table_mode}",
     )
 
     # =========================================================================

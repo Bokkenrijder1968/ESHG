@@ -10,6 +10,7 @@ from src.constants import (
     CARD_TYPES,
     OPPONENTS,
     PLAYERS,
+    STARTING_PLAYERS,
     SQUAD_PLAYERS,
 )
 
@@ -296,15 +297,15 @@ def _render_eshg_input(all_matches: list[dict[str, Any]]) -> None:
     if isinstance(saved_attendees, list):
         default_attendees = [p for p in saved_attendees if p in SQUAD_PLAYERS]
     else:
-        default_attendees = list(SQUAD_PLAYERS)
+        default_attendees = list(STARTING_PLAYERS)
 
     attendees = st.multiselect(
-        "Aanwezige selectiespelers (tik afwezigen weg)",
+        "Aanwezige spelers (basisspelers standaard geselecteerd; voeg invallers toe)",
         options=SQUAD_PLAYERS,
         default=default_attendees,
         key=f"att_{match_key}",
     )
-    st.caption(f"Aanwezig: {len(attendees)} van {len(SQUAD_PLAYERS)} selectiespelers.")
+    st.caption(f"Aanwezig: {len(attendees)} van {len(SQUAD_PLAYERS)} spelers.")
 
     st.subheader("6. Kaarten & Invallers")
     extra_stats = _as_dict(selected_match.get("extra_stats"))
